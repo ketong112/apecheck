@@ -1,6 +1,8 @@
 # ApeCheck — Demo Video Script
 
-- Video: `apecheck-demo.mp4` — 1280x720, English narration (Helio voice), ≤3:00
+- Video: `apecheck-demo-en.mp4` — 1280x720, English narration (Helio voice), ≤3:00
+  (rebuilt 4 Dec 2026 from the new all-English screenshots; same 6-beat script
+  and narration as `apecheck-demo.mp4`, which keeps the old Indonesian-UI shots)
 - Live app: https://apecheck-three.vercel.app/
 - Repo: https://github.com/ketong112/apecheck
 - Narration: English. Numbers are spelled out as they should sound.
@@ -67,5 +69,6 @@
 | **Total** | | **94.56** | **99.27** | |
 
 Narration starts 0.6 s into each segment. Total video 99.27 s (1:39), 1280x720,
-30 fps, H.264 + AAC, 11,802,154 bytes. Voice: Helio (avocado_v2:MAI_03).
+30 fps, H.264 + AAC, 8,801,687 bytes (`apecheck-demo-en.mp4`, rebuilt 4 Dec 2026).
+Voice: Helio (avocado_v2:MAI_03).
 264 words total. Audio mean −21.9 dB, max −1.2 dB. Full-file decode check passed.
