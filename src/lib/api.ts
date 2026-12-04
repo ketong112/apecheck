@@ -8,7 +8,7 @@
  * Fallback chain for a token check:
  *   1. /api/check?mint=... (Vercel serverless proxy, key from env)
  *   2. Bundled fixture, if one exists for that mint — clearly labelled
- *      "data contoh" in the UI. Only used when the proxy says the key is
+ *      "sample data" in the UI. Only used when the proxy says the key is
  *      not configured yet (or is unreachable in local dev).
  *   3. A clear error state (never a crash, never a fake verdict).
  *
@@ -46,7 +46,7 @@ async function fetchJson(url: string): Promise<unknown> {
   if (!res.ok) {
     const err = (body as ProxyCheckBody | null)?.error;
     throw new Error(
-      err?.message ?? `Request gagal (HTTP ${res.status}).`,
+      err?.message ?? `Request failed (HTTP ${res.status}).`,
     );
   }
   return body;
@@ -69,7 +69,7 @@ export async function fetchCheck(mint: string): Promise<CheckResult> {
       kind: 'error',
       error: body.error ?? {
         code,
-        message: 'Proxy mengembalikan error tanpa penjelasan.',
+        message: 'The proxy returned an error with no explanation.',
       },
     };
   } catch (e) {
@@ -84,8 +84,8 @@ export async function fetchCheck(mint: string): Promise<CheckResult> {
         message:
           e instanceof Error
             ? e.message
-            : 'Tidak bisa menghubungi server ApeCheck.',
-        hint: 'Coba lagi sebentar lagi. Kalau masalah berlanjut, kunci API CoinGecko mungkin belum dipasang di server.',
+            : 'Could not reach the ApeCheck server.',
+        hint: 'Try again in a moment. If the problem persists, the CoinGecko API key may not be installed on the server yet.',
       },
     };
   }
@@ -161,7 +161,7 @@ export async function fetchTrending(): Promise<{
   } catch {
     return {
       pools: [],
-      error: 'Daftar trending tidak bisa dimuat sekarang.',
+      error: 'The trending list could not be loaded right now.',
     };
   }
 }

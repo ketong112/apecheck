@@ -12,12 +12,12 @@ export function isValidMint(value: string): boolean {
 
 export function mintValidationError(value: string): string | null {
   const v = value.trim();
-  if (v.length === 0) return 'Tempel dulu alamat token Solana-nya.';
+  if (v.length === 0) return 'Paste a Solana token address first.';
   if (v.length < 32 || v.length > 44) {
-    return `Alamat token Solana panjangnya 32–44 karakter, ini ${v.length} karakter.`;
+    return `A Solana token address is 32–44 characters long; this one is ${v.length} characters.`;
   }
   if (!BASE58_RE.test(v)) {
-    return 'Alamat mengandung karakter yang bukan base58 (0, O, I, dan l tidak dipakai di alamat Solana).';
+    return 'The address contains non-base58 characters (0, O, I, and l are not used in Solana addresses).';
   }
   return null;
 }

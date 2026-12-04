@@ -14,14 +14,14 @@ export default function VerdictPage() {
   return (
     <div className="space-y-6 pt-6">
       <Link to="/" className="text-sm text-sky-400 hover:underline">
-        ← Cek token lain
+        ← Check another token
       </Link>
       <h1 className="text-2xl font-extrabold text-zinc-50">
-        Verdict token
+        Token verdict
       </h1>
       {error ? (
         <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-5">
-          <p className="font-bold text-red-300">Alamat token tidak valid.</p>
+          <p className="font-bold text-red-300">Invalid token address.</p>
           <p className="mt-1 text-sm text-zinc-300">{error}</p>
           <p className="mt-3 break-all font-mono text-xs text-zinc-500">
             {mint}
@@ -31,8 +31,8 @@ export default function VerdictPage() {
         <TokenChecker initialMint={mint} autoCheck />
       )}
       <p className="text-center text-xs text-zinc-500">
-        Data by CoinGecko API · Link verdict ini bisa dibagikan ke siapa pun —
-        dibuka tanpa login dan datanya diambil ulang secara live.
+        Data by CoinGecko API · This verdict link can be shared with anyone —
+        it opens without login and re-fetches the data live.
       </p>
     </div>
   );

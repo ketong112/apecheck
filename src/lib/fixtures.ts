@@ -1,17 +1,17 @@
 /**
  * Fixture / dev mode.
  *
- * Why this exists (smoke test 3 Des 2026, ~/workspace/long-tail/
+ * Why this exists (smoke test 3 Dec 2026, ~/workspace/long-tail/
  * smoke-test-2026-12-03.md): every core onchain endpoint returns 401
  * without an Analyst API key, so no end-to-end prototype is possible on
- * the Demo API. Until the key arrives (form deadline 13 Des 2026 06:59 WIB),
+ * the Demo API. Until the key arrives (form deadline 13 Dec 2026 06:59 WIB),
  * the UI runs on these bundled example payloads, clearly labelled
- * "data contoh (fixture)" in the UI.
+ * "sample data (fixture)" in the UI.
  *
  * Fixture values are ILLUSTRATIVE — shaped like real CoinGecko responses
  * (field names from docs.coingecko.com, WOJAK Token Info example), with
  * prices for SOL/BONK taken from the live /simple/price smoke test
- * (SOL $67.02, BONK $0.00000211 on 3 Des 2026). They are NOT live data and
+ * (SOL $67.02, BONK $0.00000211 on 3 Dec 2026). They are NOT live data and
  * must never be presented as such. When the proxy has a key, live data
  * always wins and fixtures are never used.
  *
@@ -68,7 +68,7 @@ export const FIXTURES: Record<string, TokenCheckData> = {
     source: 'fixture',
     fetchedAt: NOW,
     warnings: [
-      'Data contoh (fixture) — bukan data live. Harga SOL dari /simple/price saat smoke test 3 Des 2026.',
+      'Sample data (fixture) — not live data. SOL price from /simple/price during the 3 Dec 2026 smoke test.',
     ],
   },
   DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263: {
@@ -95,7 +95,7 @@ export const FIXTURES: Record<string, TokenCheckData> = {
     source: 'fixture',
     fetchedAt: NOW,
     warnings: [
-      'Data contoh (fixture) — bukan data live. Harga BONK dari /simple/price saat smoke test 3 Des 2026.',
+      'Sample data (fixture) — not live data. BONK price from /simple/price during the 3 Dec 2026 smoke test.',
     ],
   },
   EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: {
@@ -121,7 +121,7 @@ export const FIXTURES: Record<string, TokenCheckData> = {
     holdersCount: 4_100_000,
     source: 'fixture',
     fetchedAt: NOW,
-    warnings: ['Data contoh (fixture) — bukan data live.'],
+    warnings: ['Sample data (fixture) — not live data.'],
   },
 };
 

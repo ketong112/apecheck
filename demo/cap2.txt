@@ -1,0 +1,2 @@
+Paste any Solana address.
+Get a verdict: Safe, Caution, or Avoid.

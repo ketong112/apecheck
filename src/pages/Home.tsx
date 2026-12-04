@@ -6,11 +6,11 @@ import { fmtAge, fmtUsd } from '../lib/scoring';
 import type { TrendingPool } from '../lib/types';
 
 const FACTORS = [
-  { label: 'Likuiditas', weight: 25, desc: 'Seberapa dalam pool terbesarnya — makin dalam, makin susah harganya digoyang.' },
-  { label: 'Umur pool', weight: 15, desc: 'Sudah berapa lama pool-nya hidup — token baru lahir jauh lebih rawan rug pull.' },
-  { label: 'Mint / freeze authority', weight: 25, desc: 'Apakah kreator masih bisa mencetak token baru atau membekukan token di wallet kamu.' },
-  { label: 'Konsentrasi holder', weight: 20, desc: 'Berapa persen supply dipegang 10 holder terbesar — makin terkonsentrasi, makin gampang di-dump.' },
-  { label: 'Tekanan jual', weight: 15, desc: 'Beli vs jual 24 jam terakhir + pergerakan harga — siapa yang sedang keluar.' },
+  { label: 'Liquidity', weight: 25, desc: 'How deep the largest pool is — the deeper it is, the harder the price is to push around.' },
+  { label: 'Pool age', weight: 15, desc: 'How long the pool has been live — brand-new tokens are far more rug-pull-prone.' },
+  { label: 'Mint / freeze authority', weight: 25, desc: 'Whether the creator can still mint new tokens or freeze tokens in your wallet.' },
+  { label: 'Holder concentration', weight: 20, desc: 'What share of supply the top 10 holders own — the more concentrated, the easier a dump.' },
+  { label: 'Sell pressure', weight: 15, desc: 'Buys vs sells in the last 24h + price movement — who is exiting.' },
 ];
 
 export default function Home() {
@@ -36,12 +36,12 @@ export default function Home() {
       {/* Hero */}
       <section className="pt-6 text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-zinc-50 sm:text-5xl">
-          Cek token Solana <span className="text-emerald-400">sebelum beli</span>.
+          Check a Solana token <span className="text-emerald-400">before you buy</span>.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-zinc-400">
-          Tempel alamat token, dapat verdict <strong className="text-zinc-200">Aman / Hati-hati / Hindari</strong> +
-          skor 0–100 + alasan dalam bahasa biasa — dihitung dari data CoinGecko.
-          Gratis, tanpa login, tanpa wallet.
+          Paste a token address and get a verdict <strong className="text-zinc-200">Safe / Caution / Avoid</strong> +
+          a 0–100 score + plain-language reasons — computed from CoinGecko data.
+          Free, no login, no wallet.
         </p>
       </section>
 
@@ -49,21 +49,21 @@ export default function Home() {
       <section>
         <TokenChecker navigateOnCheck />
         <p className="mt-3 text-center text-xs text-zinc-500">
-          Data by CoinGecko API · Verdict dihitung dari data live saat dicek — bukan saran finansial.
+          Data by CoinGecko API · Verdicts are computed from live data at check time — not financial advice.
         </p>
       </section>
 
       {/* Trending */}
       <section>
         <h2 className="text-lg font-bold text-zinc-50">
-          🔥 Lagi trending di Solana
+          🔥 Trending on Solana
         </h2>
         <p className="mt-1 text-sm text-zinc-400">
-          Pool paling ramai menurut CoinGecko — klik untuk cek verdict-nya.
+          The busiest pools according to CoinGecko — click to check a verdict.
           Data by CoinGecko API.
         </p>
         {trendingLoading && (
-          <p className="mt-4 text-sm text-zinc-500">Memuat daftar trending…</p>
+          <p className="mt-4 text-sm text-zinc-500">Loading trending list…</p>
         )}
         {trendingError && !trendingLoading && (
           <p className="mt-4 rounded-lg bg-zinc-900 px-3 py-2 text-sm text-zinc-400">
@@ -88,7 +88,7 @@ export default function Home() {
                   </span>
                   <span className="text-right text-sm">
                     <span className="block font-semibold text-zinc-100">
-                      Likuiditas {fmtUsd(p.liquidityUsd)}
+                      Liquidity {fmtUsd(p.liquidityUsd)}
                     </span>
                     <span
                       className={
@@ -97,7 +97,7 @@ export default function Home() {
                           : 'text-red-400'
                       }
                     >
-                      24j: {p.priceChange24hPct !== null ? `${p.priceChange24hPct.toFixed(1)}%` : '—'}
+                      24h: {p.priceChange24hPct !== null ? `${p.priceChange24hPct.toFixed(1)}%` : '—'}
                     </span>
                   </span>
                 </Link>
@@ -109,10 +109,10 @@ export default function Home() {
 
       {/* How it works */}
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-zinc-50">Cara kerja skornya</h2>
+        <h2 className="text-lg font-bold text-zinc-50">How the score works</h2>
         <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-          Skor 0–100 dari 5 faktor. ≥70 = Aman, 40–69 = Hati-hati, &lt;40 =
-          Hindari. Rumus lengkapnya terbuka di README repo ini.
+          A 0–100 score from 5 factors. ≥70 = Safe, 40–69 = Caution, &lt;40 =
+          Avoid. The full formula is public in this repo's README.
         </p>
         <ul className="mt-4 space-y-3">
           {FACTORS.map((f) => (
@@ -128,9 +128,9 @@ export default function Home() {
           ))}
         </ul>
         <p className="mt-4 rounded-lg bg-amber-400/10 px-3 py-2 text-sm leading-relaxed text-amber-300">
-          Aturan konservatif: kalau data keamanan (mint/freeze authority) tidak
-          tersedia, verdict maksimal “Hati-hati” — tidak pernah “Aman”.
-          Kalau datanya hampir tidak ada sama sekali, sama: “Hati-hati”.
+          Conservative rule: if security data (mint/freeze authority) is
+          unavailable, the verdict is capped at “Caution” — never “Safe”.
+          If there is almost no data at all, same: “Caution”.
         </p>
       </section>
     </div>

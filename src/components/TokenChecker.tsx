@@ -77,14 +77,14 @@ export default function TokenChecker({
     <div>
       <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="mint-input" className="sr-only">
-          Alamat token Solana
+          Solana token address
         </label>
         <input
           id="mint-input"
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Tempel alamat token Solana di sini… (mis. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)"
+          placeholder="Paste a Solana token address here… (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263)"
           spellCheck={false}
           autoComplete="off"
           className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 font-mono text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-sky-400 focus:outline-none"
@@ -94,7 +94,7 @@ export default function TokenChecker({
           disabled={loading}
           className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-emerald-950 hover:bg-emerald-400 disabled:opacity-50"
         >
-          {loading ? 'Mengecek…' : 'Cek token'}
+          {loading ? 'Checking…' : 'Check token'}
         </button>
       </form>
 
@@ -105,7 +105,7 @@ export default function TokenChecker({
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-zinc-400">Coba contoh:</span>
+        <span className="text-zinc-400">Try an example:</span>
         {EXAMPLE_TOKENS.map((t) => (
           <button
             key={t.mint}
@@ -120,7 +120,7 @@ export default function TokenChecker({
 
       {loading && (
         <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-center text-sm text-zinc-400">
-          Mengambil data dari CoinGecko API…
+          Fetching data from the CoinGecko API…
           <p className="mt-1 text-xs text-zinc-500">Data by CoinGecko API</p>
         </div>
       )}
@@ -128,7 +128,7 @@ export default function TokenChecker({
       {result?.kind === 'error' && (
         <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-left">
           <p className="font-bold text-red-300">
-            Tidak bisa mengecek token ini.
+            Could not check this token.
           </p>
           <p className="mt-1 text-sm leading-relaxed text-zinc-300">
             {result.error.message}
@@ -139,7 +139,7 @@ export default function TokenChecker({
             </p>
           )}
           <p className="mt-2 font-mono text-xs text-zinc-500">
-            Kode: {result.error.code}
+            Code: {result.error.code}
           </p>
         </div>
       )}

@@ -6,7 +6,7 @@
  * responses; the frontend only ever consumes it (plus local fixtures).
  */
 
-export type Verdict = 'Aman' | 'Hati-hati' | 'Hindari';
+export type Verdict = 'Safe' | 'Caution' | 'Avoid';
 
 export type FactorId =
   | 'liquidity'
@@ -69,7 +69,7 @@ export interface ScoreResult {
   score: number;
   verdict: Verdict;
   factors: FactorResult[];
-  /** True when a conservative cap was applied (never "Aman" on thin data). */
+  /** True when a conservative cap was applied (never "Safe" on thin data). */
   capped: boolean;
   capReason: string | null;
 }

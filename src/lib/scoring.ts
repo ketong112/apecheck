@@ -8,16 +8,16 @@
  *   holders      20 — top-10 holder concentration
  *   sellPressure 15 — buys vs sells + 24h price move
  *
- * Verdict thresholds: >= 70 Aman, 40–69 Hati-hati, < 40 Hindari.
+ * Verdict thresholds: >= 70 Safe, 40–69 Caution, < 40 Avoid.
  *
- * Conservative defaults (never "Aman" on thin data):
+ * Conservative defaults (never "Safe" on thin data):
  * - If mint/freeze authority data is missing -> verdict capped at
- *   "Hati-hati" (score capped at 69), factor shown as "data tidak tersedia".
- * - If the token is flagged a honeypot -> "Hindari", always.
+ *   "Caution" (score capped at 69), factor shown as "data unavailable".
+ * - If the token is flagged a honeypot -> "Avoid", always.
  * - If the data comes from trending pools only (no security data at all)
- *   -> verdict capped at "Hati-hati".
+ *   -> verdict capped at "Caution".
  * - If almost nothing is known (no liquidity, no holders, no authority)
- *   -> "Hati-hati", never "Aman".
+ *   -> "Caution", never "Safe".
  */
 
 import type {
@@ -36,30 +36,30 @@ export const WEIGHTS = {
 } as const;
 
 export function fmtUsd(n: number | null): string {
-  if (n === null || Number.isNaN(n)) return 'tidak diketahui';
-  if (n >= 1_000_000) return `US$${(n / 1_000_000).toFixed(2)} jt`;
-  if (n >= 1_000) return `US$${(n / 1_000).toFixed(1)} rb`;
+  if (n === null || Number.isNaN(n)) return 'unknown';
+  if (n >= 1_000_000) return `US$${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `US$${(n / 1_000).toFixed(1)}K`;
   if (n >= 1) return `US$${n.toFixed(2)}`;
   return `US$${n.toFixed(6)}`;
 }
 
 export function fmtPrice(n: number | null): string {
-  if (n === null || Number.isNaN(n)) return 'tidak diketahui';
+  if (n === null || Number.isNaN(n)) return 'unknown';
   if (n >= 1) return `US$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
   return `US$${n.toFixed(8)}`;
 }
 
 export function fmtAge(iso: string | null, nowMs = Date.now()): string {
-  if (!iso) return 'tidak diketahui';
+  if (!iso) return 'unknown';
   const ms = nowMs - new Date(iso).getTime();
-  if (Number.isNaN(ms) || ms < 0) return 'tidak diketahui';
+  if (Number.isNaN(ms) || ms < 0) return 'unknown';
   const days = ms / 86_400_000;
-  if (days >= 365) return `${(days / 365).toFixed(1)} tahun`;
-  if (days >= 30) return `${Math.floor(days)} hari`;
-  if (days >= 1) return `${days.toFixed(1)} hari`;
+  if (days >= 365) return `${(days / 365).toFixed(1)} years`;
+  if (days >= 30) return `${Math.floor(days)} days`;
+  if (days >= 1) return `${days.toFixed(1)} days`;
   const hours = ms / 3_600_000;
-  if (hours >= 1) return `${hours.toFixed(1)} jam`;
-  return `${Math.max(1, Math.round(ms / 60_000))} menit`;
+  if (hours >= 1) return `${hours.toFixed(1)} hours`;
+  return `${Math.max(1, Math.round(ms / 60_000))} min`;
 }
 
 function ageDays(iso: string | null, nowMs = Date.now()): number | null {
@@ -83,62 +83,62 @@ export function scoreToken(d: TokenCheckData): ScoreResult {
   const tokenUrl = geckoTerminalTokenUrl(d.mint);
   const poolUrl = geckoTerminalPoolUrl(d.poolAddress, d.mint);
 
-  // --- 1. Likuiditas (25) ---
+  // --- 1. Liquidity (25) ---
   let liqScore = 0;
   let liqStatus: FactorResult['status'] = 'unknown';
   let liqText: string;
   if (d.liquidityUsd === null) {
-    liqText = 'Likuiditas pool tidak diketahui dari data CoinGecko — tidak bisa menilai seberapa mudah token ini dijual tanpa harga jatuh.';
+    liqText = 'Pool liquidity is unknown from CoinGecko data — impossible to judge how easily this token can be sold without the price crashing.';
   } else if (d.liquidityUsd >= 1_000_000) {
     liqScore = 25; liqStatus = 'ok';
-    liqText = `Likuiditas pool terbesar ${fmtUsd(d.liquidityUsd)} — cukup dalam, order kecil biasanya tidak menggerakkan harga jauh.`;
+    liqText = `Largest pool liquidity is ${fmtUsd(d.liquidityUsd)} — deep enough that small orders usually don't move the price much.`;
   } else if (d.liquidityUsd >= 250_000) {
     liqScore = 20; liqStatus = 'ok';
-    liqText = `Likuiditas pool terbesar ${fmtUsd(d.liquidityUsd)} — lumayan, tapi order besar masih bisa menggerakkan harga.`;
+    liqText = `Largest pool liquidity is ${fmtUsd(d.liquidityUsd)} — decent, but large orders can still move the price.`;
   } else if (d.liquidityUsd >= 50_000) {
     liqScore = 14; liqStatus = 'warn';
-    liqText = `Likuiditas pool terbesar cuma ${fmtUsd(d.liquidityUsd)} — tipis. Jual dalam jumlah agak besar bisa bikin harga turun tajam.`;
+    liqText = `Largest pool liquidity is only ${fmtUsd(d.liquidityUsd)} — thin. Selling even a moderate amount can crash the price.`;
   } else if (d.liquidityUsd >= 10_000) {
     liqScore = 8; liqStatus = 'warn';
-    liqText = `Likuiditas pool terbesar cuma ${fmtUsd(d.liquidityUsd)} — sangat tipis, harga gampang digoyang.`;
+    liqText = `Largest pool liquidity is only ${fmtUsd(d.liquidityUsd)} — very thin, the price is easy to push around.`;
   } else {
     liqScore = 4; liqStatus = 'bad';
-    liqText = `Likuiditas pool terbesar cuma ${fmtUsd(d.liquidityUsd)} — praktis tidak ada pasarnya, keluar posisi bisa sangat sulit.`;
+    liqText = `Largest pool liquidity is only ${fmtUsd(d.liquidityUsd)} — practically no market at all; exiting a position could be very hard.`;
   }
   factors.push({
-    id: 'liquidity', label: 'Likuiditas', score: liqScore,
+    id: 'liquidity', label: 'Liquidity', score: liqScore,
     weight: WEIGHTS.liquidity, status: liqStatus, explanation: liqText,
     sourceUrl: poolUrl, sourceLabel: 'GeckoTerminal — pool',
   });
 
-  // --- 2. Umur pool (15) ---
+  // --- 2. Pool age (15) ---
   const days = ageDays(d.poolCreatedAt);
   let ageScore = 0;
   let ageStatus: FactorResult['status'] = 'unknown';
   let ageText: string;
   if (days === null) {
-    ageText = 'Umur pool tidak diketahui — tidak bisa menilai apakah token ini sudah teruji waktu atau baru lahir kemarin.';
+    ageText = 'Pool age is unknown — impossible to judge whether this token has stood the test of time or was born yesterday.';
   } else if (days >= 180) {
     ageScore = 15; ageStatus = 'ok';
-    ageText = `Pool sudah berumur ${fmtAge(d.poolCreatedAt)} — sudah melewati banyak kondisi pasar.`;
+    ageText = `Pool has been live for ${fmtAge(d.poolCreatedAt)} — it has survived many market conditions.`;
   } else if (days >= 90) {
     ageScore = 13; ageStatus = 'ok';
-    ageText = `Pool sudah berumur ${fmtAge(d.poolCreatedAt)} — cukup lama untuk token kripto.`;
+    ageText = `Pool has been live for ${fmtAge(d.poolCreatedAt)} — long enough for a crypto token.`;
   } else if (days >= 30) {
     ageScore = 10; ageStatus = 'ok';
-    ageText = `Pool berumur ${fmtAge(d.poolCreatedAt)} — masih muda, tapi sudah lewat sebulan.`;
+    ageText = `Pool is ${fmtAge(d.poolCreatedAt)} old — still young, but past its first month.`;
   } else if (days >= 7) {
     ageScore = 6; ageStatus = 'warn';
-    ageText = `Pool baru berumur ${fmtAge(d.poolCreatedAt)} — masih sangat muda, riwayatnya belum teruji.`;
+    ageText = `Pool is only ${fmtAge(d.poolCreatedAt)} old — still very young, with no proven track record.`;
   } else if (days >= 1) {
     ageScore = 3; ageStatus = 'warn';
-    ageText = `Pool baru berumur ${fmtAge(d.poolCreatedAt)} — token yang baru lahir seperti ini paling rawan rug pull.`;
+    ageText = `Pool is only ${fmtAge(d.poolCreatedAt)} old — tokens this new are the most rug-pull-prone.`;
   } else {
     ageScore = 1; ageStatus = 'bad';
-    ageText = `Pool baru berumur ${fmtAge(d.poolCreatedAt)} — token yang baru lahir hitungan jam, risiko tertinggi.`;
+    ageText = `Pool is only ${fmtAge(d.poolCreatedAt)} old — a token born hours ago carries the highest risk.`;
   }
   factors.push({
-    id: 'poolAge', label: 'Umur pool', score: ageScore,
+    id: 'poolAge', label: 'Pool age', score: ageScore,
     weight: WEIGHTS.poolAge, status: ageStatus, explanation: ageText,
     sourceUrl: poolUrl, sourceLabel: 'GeckoTerminal — pool',
   });
@@ -151,22 +151,22 @@ export function scoreToken(d: TokenCheckData): ScoreResult {
   const freezeRevoked = d.freezeAuthority === 'no';
   if (d.isHoneypot === true) {
     authScore = 0; authStatus = 'bad';
-    authText = 'Token ini terdeteksi honeypot oleh CoinGecko — kemungkinan besar token tidak bisa dijual kembali setelah dibeli. Jangan beli.';
+    authText = 'CoinGecko flags this token as a honeypot — you likely cannot sell it again after buying. Do not buy.';
   } else if (d.mintAuthority === null && d.freezeAuthority === null) {
-    authText = 'Data tidak tersedia — CoinGecko tidak mengembalikan status mint/freeze authority untuk token ini, jadi faktor keamanan ini tidak bisa dinilai. Verdict dibatasi maksimal "Hati-hati".';
+    authText = 'Data unavailable — CoinGecko did not return mint/freeze authority status for this token, so this security factor cannot be assessed. Verdict capped at "Caution".';
   } else if (mintRevoked && freezeRevoked) {
     authScore = 25; authStatus = 'ok';
-    authText = 'Mint authority dan freeze authority sudah dicabut — kreator tidak bisa mencetak token baru seenaknya atau membekukan token di wallet kamu.';
+    authText = 'Mint authority and freeze authority are both revoked — the creator cannot mint new tokens at will or freeze tokens in your wallet.';
   } else if (mintRevoked || freezeRevoked) {
     authScore = 15; authStatus = 'warn';
     authText = mintRevoked
-      ? 'Mint authority sudah dicabut, tapi freeze authority masih hidup — kreator masih bisa membekukan token di wallet kamu.'
-      : 'Freeze authority sudah dicabut, tapi mint authority masih hidup — kreator masih bisa mencetak token baru dan mengencerkan hargamu.';
+      ? 'Mint authority is revoked, but freeze authority is still live — the creator can still freeze tokens in your wallet.'
+      : 'Freeze authority is revoked, but mint authority is still live — the creator can still mint new tokens and dilute your holdings.';
   } else {
     authScore = 0; authStatus = 'bad';
-    authText = 'Mint authority DAN freeze authority masih hidup — kreator bisa mencetak token baru kapan saja dan membekukan token di wallet kamu. Ini bendera merah besar.';
+    authText = 'Mint authority AND freeze authority are both still live — the creator can mint new tokens at any time and freeze tokens in your wallet. This is a big red flag.';
   }
-  const gtNote = d.gtScore !== null ? ` Skor kepercayaan GeckoTerminal: ${d.gtScore}/100.` : '';
+  const gtNote = d.gtScore !== null ? ` GeckoTerminal trust score: ${d.gtScore}/100.` : '';
   if (authText && d.gtScore !== null && d.isHoneypot !== true) {
     authText += gtNote;
   }
@@ -176,81 +176,81 @@ export function scoreToken(d: TokenCheckData): ScoreResult {
     sourceUrl: tokenUrl, sourceLabel: 'CoinGecko Token Info (/info)',
   });
 
-  // --- 4. Konsentrasi holder (20) ---
+  // --- 4. Holder concentration (20) ---
   let holdScore = 0;
   let holdStatus: FactorResult['status'] = 'unknown';
   let holdText: string;
   if (d.top10HoldersPct === null) {
-    holdText = 'Data tidak tersedia — distribusi holder tidak dikembalikan CoinGecko untuk token ini, jadi konsentrasi kepemilikan tidak bisa dinilai.';
+    holdText = 'Data unavailable — CoinGecko did not return holder distribution for this token, so ownership concentration cannot be assessed.';
   } else if (d.top10HoldersPct <= 10) {
     holdScore = 20; holdStatus = 'ok';
-    holdText = `10 holder terbesar cuma pegang ${d.top10HoldersPct.toFixed(2)}% supply — kepemilikan tersebar, satu holder tidak bisa menjatuhkan harga sendirian.`;
+    holdText = `The top 10 holders own only ${d.top10HoldersPct.toFixed(2)}% of supply — ownership is spread out, so no single holder can crash the price alone.`;
   } else if (d.top10HoldersPct <= 20) {
     holdScore = 16; holdStatus = 'ok';
-    holdText = `10 holder terbesar pegang ${d.top10HoldersPct.toFixed(2)}% supply — masih cukup tersebar.`;
+    holdText = `The top 10 holders own ${d.top10HoldersPct.toFixed(2)}% of supply — still fairly spread out.`;
   } else if (d.top10HoldersPct <= 30) {
     holdScore = 12; holdStatus = 'warn';
-    holdText = `10 holder terbesar pegang ${d.top10HoldersPct.toFixed(2)}% supply — cukup terkonsentrasi, jual bareng mereka bisa menekan harga.`;
+    holdText = `The top 10 holders own ${d.top10HoldersPct.toFixed(2)}% of supply — fairly concentrated; if they sell together, the price will suffer.`;
   } else if (d.top10HoldersPct <= 40) {
     holdScore = 8; holdStatus = 'warn';
-    holdText = `10 holder terbesar pegang ${d.top10HoldersPct.toFixed(2)}% supply — terkonsentrasi, segelintir wallet menguasai pasar.`;
+    holdText = `The top 10 holders own ${d.top10HoldersPct.toFixed(2)}% of supply — concentrated; a handful of wallets control the market.`;
   } else if (d.top10HoldersPct <= 50) {
     holdScore = 4; holdStatus = 'bad';
-    holdText = `10 holder terbesar pegang ${d.top10HoldersPct.toFixed(2)}% supply — sangat terkonsentrasi, harga tergantung keputusan segelintir orang.`;
+    holdText = `The top 10 holders own ${d.top10HoldersPct.toFixed(2)}% of supply — highly concentrated; the price depends on the decisions of a few people.`;
   } else {
     holdScore = 0; holdStatus = 'bad';
-    holdText = `10 holder terbesar pegang ${d.top10HoldersPct.toFixed(2)}% supply — mayoritas supply di tangan segelintir wallet, risiko dump sangat tinggi.`;
+    holdText = `The top 10 holders own ${d.top10HoldersPct.toFixed(2)}% of supply — most of the supply is in a handful of wallets; dump risk is very high.`;
   }
   if (d.developerHoldingPct !== null) {
-    holdText += ` Developer masih pegang ${d.developerHoldingPct}% supply.`;
+    holdText += ` The developer still holds ${d.developerHoldingPct}% of supply.`;
   }
   if (d.holdersCount !== null) {
-    holdText += ` Total holder: ${d.holdersCount.toLocaleString('en-US')}.`;
+    holdText += ` Total holders: ${d.holdersCount.toLocaleString('en-US')}.`;
   }
   factors.push({
-    id: 'holders', label: 'Konsentrasi holder', score: holdScore,
+    id: 'holders', label: 'Holder concentration', score: holdScore,
     weight: WEIGHTS.holders, status: holdStatus, explanation: holdText,
     sourceUrl: tokenUrl, sourceLabel: 'CoinGecko Token Info (/info)',
   });
 
-  // --- 5. Tekanan jual (15) ---
+  // --- 5. Sell pressure (15) ---
   let sellScore = 0;
   let sellStatus: FactorResult['status'] = 'unknown';
   let sellText: string;
   const totalTx = (d.buys24h ?? 0) + (d.sells24h ?? 0);
   if (d.buys24h !== null && d.sells24h !== null && totalTx > 0) {
     const sellRatio = d.sells24h / totalTx;
-    const chg = d.priceChange24hPct !== null ? ` Harga 24 jam ${d.priceChange24hPct >= 0 ? 'naik' : 'turun'} ${Math.abs(d.priceChange24hPct).toFixed(1)}%.` : '';
+    const chg = d.priceChange24hPct !== null ? ` 24h price ${d.priceChange24hPct >= 0 ? 'up' : 'down'} ${Math.abs(d.priceChange24hPct).toFixed(1)}%.` : '';
     if (sellRatio <= 0.5) {
       sellScore = 15; sellStatus = 'ok';
-      sellText = `24 jam terakhir: ${d.buys24h.toLocaleString('en-US')} beli vs ${d.sells24h.toLocaleString('en-US')} jual — pembeli lebih banyak dari penjual.${chg}`;
+      sellText = `Last 24h: ${d.buys24h.toLocaleString('en-US')} buys vs ${d.sells24h.toLocaleString('en-US')} sells — more buyers than sellers.${chg}`;
     } else if (sellRatio <= 0.6) {
       sellScore = 11; sellStatus = 'ok';
-      sellText = `24 jam terakhir: ${d.buys24h.toLocaleString('en-US')} beli vs ${d.sells24h.toLocaleString('en-US')} jual — jual sedikit lebih banyak, masih wajar.${chg}`;
+      sellText = `Last 24h: ${d.buys24h.toLocaleString('en-US')} buys vs ${d.sells24h.toLocaleString('en-US')} sells — slightly more sells, still normal.${chg}`;
     } else if (sellRatio <= 0.7) {
       sellScore = 7; sellStatus = 'warn';
-      sellText = `24 jam terakhir: ${d.buys24h.toLocaleString('en-US')} beli vs ${d.sells24h.toLocaleString('en-US')} jual — penjual mulai dominan.${chg}`;
+      sellText = `Last 24h: ${d.buys24h.toLocaleString('en-US')} buys vs ${d.sells24h.toLocaleString('en-US')} sells — sellers starting to dominate.${chg}`;
     } else if (sellRatio <= 0.8) {
       sellScore = 3; sellStatus = 'warn';
-      sellText = `24 jam terakhir: ${d.buys24h.toLocaleString('en-US')} beli vs ${d.sells24h.toLocaleString('en-US')} jual — tekanan jual kuat, banyak yang keluar.${chg}`;
+      sellText = `Last 24h: ${d.buys24h.toLocaleString('en-US')} buys vs ${d.sells24h.toLocaleString('en-US')} sells — strong sell pressure, many are exiting.${chg}`;
     } else {
       sellScore = 0; sellStatus = 'bad';
-      sellText = `24 jam terakhir: ${d.buys24h.toLocaleString('en-US')} beli vs ${d.sells24h.toLocaleString('en-US')} jual — hampir semua orang jual, hampir tidak ada yang beli.${chg}`;
+      sellText = `Last 24h: ${d.buys24h.toLocaleString('en-US')} buys vs ${d.sells24h.toLocaleString('en-US')} sells — almost everyone is selling, almost no one is buying.${chg}`;
     }
     if (d.volume24hUsd !== null) {
-      sellText += ` Volume 24 jam: ${fmtUsd(d.volume24hUsd)}.`;
+      sellText += ` 24h volume: ${fmtUsd(d.volume24hUsd)}.`;
     }
   } else if (d.priceChange24hPct !== null) {
     const chg = d.priceChange24hPct;
     if (chg >= -5) { sellScore = 10; sellStatus = 'ok'; }
     else if (chg >= -20) { sellScore = 6; sellStatus = 'warn'; }
     else { sellScore = 2; sellStatus = 'bad'; }
-    sellText = `Data transaksi beli/jual tidak tersedia, tapi harga 24 jam ${chg >= 0 ? 'naik' : 'turun'} ${Math.abs(chg).toFixed(1)}% — dipakai sebagai perkiraan momentum.`;
+    sellText = `Buy/sell transaction data is unavailable, but the 24h price is ${chg >= 0 ? 'up' : 'down'} ${Math.abs(chg).toFixed(1)}% — used as a momentum estimate.`;
   } else {
-    sellText = 'Data tidak tersedia — transaksi dan pergerakan harga 24 jam tidak dikembalikan CoinGecko untuk token ini.';
+    sellText = 'Data unavailable — CoinGecko did not return 24h transactions or price movement for this token.';
   }
   factors.push({
-    id: 'sellPressure', label: 'Tekanan jual', score: sellScore,
+    id: 'sellPressure', label: 'Sell pressure', score: sellScore,
     weight: WEIGHTS.sellPressure, status: sellStatus, explanation: sellText,
     sourceUrl: poolUrl, sourceLabel: 'GeckoTerminal — pool',
   });
@@ -267,20 +267,20 @@ export function scoreToken(d: TokenCheckData): ScoreResult {
   if (d.isHoneypot === true) {
     score = Math.min(score, 20);
     capped = true;
-    capReason = 'Token terdeteksi honeypot — verdict selalu "Hindari".';
+    capReason = 'Token detected as a honeypot — verdict is always "Avoid".';
   } else if (securityMissing || d.source === 'trending-partial' || almostNoData) {
     if (score > 69) score = 69;
     capped = true;
     capReason = securityMissing
-      ? 'Data keamanan (mint/freeze authority) tidak tersedia — verdict dibatasi maksimal "Hati-hati", tidak pernah "Aman".'
-      : 'Data hanya parsial (dari trending pools, tanpa data keamanan) — verdict dibatasi maksimal "Hati-hati".';
+      ? 'Security data (mint/freeze authority) unavailable — verdict capped at "Caution", never "Safe".'
+      : 'Data is only partial (from trending pools, no security data) — verdict capped at "Caution".';
   }
 
   let verdict: Verdict;
-  if (d.isHoneypot === true) verdict = 'Hindari';
-  else if (score >= 70) verdict = 'Aman';
-  else if (score >= 40) verdict = 'Hati-hati';
-  else verdict = 'Hindari';
+  if (d.isHoneypot === true) verdict = 'Avoid';
+  else if (score >= 70) verdict = 'Safe';
+  else if (score >= 40) verdict = 'Caution';
+  else verdict = 'Avoid';
 
   return { score, verdict, factors, capped, capReason };
 }

@@ -1,60 +1,60 @@
-# ApeCheck — Cek Token Solana Sebelum Beli
+# ApeCheck — Check a Solana Token Before You Buy
 
 **Long Tail: a CoinGecko API Hackathon on Solana — Track: Consumer Apps**
 
-Tempel alamat token Solana → dapat verdict **Aman / Hati-hati / Hindari** +
-skor 0–100 + alasan dalam bahasa biasa (likuiditas, umur pool, mint/freeze
-authority, konsentrasi holder, tekanan jual) — lengkap dengan angka dan link
-sumber. Gratis, tanpa login, tanpa wallet.
+Paste a Solana token address → get a verdict **Safe / Caution / Avoid** +
+a 0–100 score + plain-language reasons (liquidity, pool age, mint/freeze
+authority, holder concentration, sell pressure) — complete with numbers and
+source links. Free, no login, no wallet.
 
 - **Live demo:** https://apecheck-three.vercel.app/
-- **Video demo (≤3 menit):** https://www.youtube.com/watch?v=1sNvk4W-GUY
-- **Dibuat oleh:** ardi ketong
+- **Demo video (≤3 minutes):** https://www.youtube.com/watch?v=1sNvk4W-GUY
+- **Built by:** ardi ketong
 
-> Bukan saran finansial. Verdict adalah ringkasan data CoinGecko yang
-> tersedia saat dicek — selalu riset sendiri sebelum beli.
+> Not financial advice. A verdict is a summary of the CoinGecko data
+> available at check time — always do your own research before buying.
 
 ---
 
-## Cara pakai
+## How to use
 
-1. Buka app, tempel alamat token Solana (base58, 32–44 karakter).
-2. Klik **Cek token**. Verdict + skor + alasan per faktor muncul dalam
-   hitungan detik.
-3. Klik **Salin link verdict** untuk membagikan `/v/<mint>` — siapa pun yang
-   membuka link itu mendapat pengecekan ulang secara live, tanpa login.
-4. Tidak punya alamat? Klik **coba contoh**: SOL, BONK, atau USDC.
+1. Open the app, paste a Solana token address (base58, 32–44 characters).
+2. Click **Check token**. The verdict + score + per-factor reasons appear
+   within seconds.
+3. Click **Copy verdict link** to share `/v/<mint>` — anyone opening that
+   link gets a fresh live check, no login.
+4. No address handy? Click **try an example**: SOL, BONK, or USDC.
 
-Halaman beranda juga menampilkan pool Solana yang lagi trending (data live
-CoinGecko, tanpa perlu API key) — klik salah satunya untuk cek verdict-nya.
+The homepage also shows the Solana pools currently trending (live CoinGecko
+data, no API key needed) — click one to check its verdict.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env   # lalu isi COINGECKO_API_KEY (lihat bawah)
+cp .env.example .env   # then fill in COINGECKO_API_KEY (see below)
 npm run dev            # http://localhost:5173
-npm run build          # build production (tsc + vite)
+npm run build          # production build (tsc + vite)
 ```
 
-### API key CoinGecko (Analyst plan)
+### CoinGecko API key (Analyst plan)
 
-Endpoint onchain CoinGecko adalah **Pro-only** dan butuh kunci Analyst dari
-formulir akses API hackathon (batas isi: **13 Des 2026 06:59 WIB** / 12 Des
-23:59 UTC; kunci dikirim lewat email, aktif sampai 31 Des 2026).
+CoinGecko onchain endpoints are **Pro-only** and need an Analyst key from
+the hackathon API access form (fill by **13 Dec 2026 06:59 WIB** / 12 Dec
+23:59 UTC; the key arrives by email, active until 31 Dec 2026).
 
 ```bash
-# .env (JANGAN pernah commit file ini)
+# .env (NEVER commit this file)
 COINGECKO_API_KEY=<your-analyst-key-here>
 ```
 
-Di Vercel: set `COINGECKO_API_KEY` di Project Settings → Environment
-Variables (Production), lalu re-deploy.
+On Vercel: set `COINGECKO_API_KEY` in Project Settings → Environment
+Variables (Production), then re-deploy.
 
-**Tanpa kunci, app tetap jalan dalam mode fixture/dev** (lihat bawah) —
-proxy menjawab `503 NO_API_KEY` dengan pesan jelas, bukan crash, dan UI
-memakai data contoh untuk token SOL / BONK / USDC, dengan label jelas
-"data contoh (fixture) — bukan data live".
+**Without a key, the app still runs in fixture/dev mode** (see below) —
+the proxy answers `503 NO_API_KEY` with a clear message instead of
+crashing, and the UI uses sample data for the SOL / BONK / USDC tokens,
+clearly labelled "sample data (fixture) — not live data".
 
 ### Deploy (Vercel)
 
@@ -62,152 +62,148 @@ memakai data contoh untuk token SOL / BONK / USDC, dengan label jelas
 npx vercel --prod
 ```
 
-`vercel.json` sudah berisi rewrite agar link verdict `/v/<mint>` dibuka
-sebagai SPA. Jangan deploy tanpa `COINGECKO_API_KEY` kalau mau verdict live;
-tanpa key, yang jalan hanya daftar trending + fixture contoh.
+`vercel.json` already contains a rewrite so verdict links `/v/<mint>` open
+as an SPA. Do not deploy without `COINGECKO_API_KEY` if you want live
+verdicts; without a key, only the trending list + example fixtures work.
 
 ## How CoinGecko API is used
 
-CoinGecko API adalah jantung ApeCheck — kalau API dicopot, app tidak bisa
-memberi verdict. **Semua panggilan CoinGecko lewat satu serverless proxy
-(`api/check.ts`)**; kunci hanya ada di environment server dan tidak pernah
-menyentuh kode client atau repo.
+The CoinGecko API is the heart of ApeCheck — remove the API and the app
+cannot give a verdict. **All CoinGecko calls go through one serverless
+proxy (`api/check.ts`)**; the key lives only in the server environment and
+never touches client code or the repo.
 
-| Data yang dipakai | Endpoint CoinGecko | Untuk faktor |
+| Data used | CoinGecko endpoint | For factor |
 |---|---|---|
-| Token Info: `mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`, `holders.distribution_percentage` (top_10), `developer_holding_percentage`, `holders.count` | `GET /onchain/networks/solana/tokens/{address}/info` | Mint/freeze authority, konsentrasi holder |
-| Token Data: harga, `fdv_usd`, `market_cap_usd`, supply | `GET /onchain/networks/solana/tokens/{address}` | Angka kunci di kartu verdict |
-| Pools per token: pool terbesar (`reserve_in_usd`, `pool_created_at`, `volume_usd.h24`, `price_change_percentage.h24`, `transactions.h24` buys/sells) | `GET /onchain/networks/solana/tokens/{address}/pools` | Likuiditas, umur pool, tekanan jual |
-| Top holders per alamat | `GET /onchain/networks/solana/tokens/{address}/top_holders` | Konsentrasi holder (pelengkap /info) |
-| Harga SOL | `GET /simple/price?ids=solana&vs_currencies=usd` | Harga wSOL (kasus khusus, lihat bawah) |
-| Trending pools Solana | `GET /onchain/networks/solana/trending_pools` | Discovery di beranda — **jalan tanpa key** |
+| Token Info: `mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`, `holders.distribution_percentage` (top_10), `developer_holding_percentage`, `holders.count` | `GET /onchain/networks/solana/tokens/{address}/info` | Mint/freeze authority, holder concentration |
+| Token Data: price, `fdv_usd`, `market_cap_usd`, supply | `GET /onchain/networks/solana/tokens/{address}` | Key numbers on the verdict card |
+| Pools per token: largest pool (`reserve_in_usd`, `pool_created_at`, `volume_usd.h24`, `price_change_percentage.h24`, `transactions.h24` buys/sells) | `GET /onchain/networks/solana/tokens/{address}/pools` | Liquidity, pool age, sell pressure |
+| Top holders per address | `GET /onchain/networks/solana/tokens/{address}/top_holders` | Holder concentration (supplement to /info) |
+| SOL price | `GET /simple/price?ids=solana&vs_currencies=usd` | wSOL price (special case, see below) |
+| Trending Solana pools | `GET /onchain/networks/solana/trending_pools` | Homepage discovery — **works without a key** |
 
-**Koreksi penting dari smoke test (3 Des 2026):** field keamanan
-(`mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`,
-distribusi holder) **TIDAK** ada di `/tokens/{address}` ("Token Data" —
-hanya harga/supply/volume). Field itu adanya di varian **`/info`**.
-Memakai endpoint yang salah berarti kehilangan faktor verdict terpenting
-secara diam-diam — proxy ApeCheck memakai `/info`.
+**Important correction from the smoke test (3 Dec 2026):** the security
+fields (`mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`,
+holder distribution) are **NOT** on `/tokens/{address}` ("Token Data" —
+price/supply/volume only). They live on the **`/info`** variant. Using
+the wrong endpoint silently loses the most important verdict factor —
+the ApeCheck proxy uses `/info`.
 
-**Atribusi:** "Data by CoinGecko API" tampil di kartu verdict, di bawah
-angka kunci, di daftar trending, dan di footer — di mana pun data
-ditampilkan.
+**Attribution:** "Data by CoinGecko API" appears on the verdict card,
+below the key numbers, in the trending list, and in the footer — wherever
+data is shown.
 
-### Temuan smoke test (Demo API, tanpa key — 3 Des 2026)
+### Smoke test findings (Demo API, no key — 3 Dec 2026)
 
-Diuji dengan `curl` dari VM (tanpa key) terhadap SOL, BONK, dan token tipis
+Tested with `curl` from a VM (no key) against SOL, BONK, and the thin token
 `ishoespeed`:
 
-- Semua endpoint onchain inti (`token_price`, Token Data, `/info`,
-  `top_holders`, `pools`, `new_pools`, daftar `pools`, `/onchain/search/pools`)
-  mengembalikan **401** tanpa key. Demo API **tidak bisa** dipakai untuk
-  prototype end-to-end.
-- Satu-satunya yang jalan tanpa key: **`trending_pools` (200)** — dipakai
-  untuk discovery + verdict parsial (likuiditas + umur pool + momentum).
-- **Anomali wSOL:** panggilan onchain yang hanya memakai alamat wSOL
-  (`Sosha1...2`) mengembalikan HTTP 000 (empty reply), terulang di 4
-  endpoint berbeda. Karena itu harga SOL diambil dari `/simple/price`
-  (terbukti 200), bukan dari endpoint onchain.
+- Every core onchain endpoint (`token_price`, Token Data, `/info`,
+  `top_holders`, `pools`, `new_pools`, pool list, `/onchain/search/pools`)
+  returned **401** without a key. The Demo API **cannot** be used for an
+  end-to-end prototype.
+- The only one that worked without a key: **`trending_pools` (200)** — used
+  for discovery + partial verdicts (liquidity + pool age + momentum).
+- **wSOL anomaly:** onchain calls using only the wSOL address
+  (`Sosha1...2`) returned HTTP 000 (empty reply), repeated across 4
+  different endpoints. That is why the SOL price comes from `/simple/price`
+  (verified 200), not from an onchain endpoint.
 
-### Mode fixture / dev
+### Fixture / dev mode
 
-Sampai kunci Analyst tiba, UI + logika skor berjalan di atas payload contoh
-di `src/lib/fixtures.ts` (SOL, BONK, USDC) — dibentuk mengikuti skema
-respons CoinGecko di docs (contoh Token Info WOJAK), dengan harga SOL/BONK
-dari smoke test `/simple/price` (SOL $67,02; BONK $0,00000211, 3 Des 2026).
-Fixture selalu diberi label jelas di UI dan **tidak pernah** disajikan
-sebagai data live. Begitu proxy punya key, data live selalu menang dan
-fixture tidak dipakai.
+Until the Analyst key arrives, the UI + scoring logic run on sample
+payloads in `src/lib/fixtures.ts` (SOL, BONK, USDC) — shaped after the
+CoinGecko response schema in the docs (WOJAK Token Info example), with
+SOL/BONK prices from the `/simple/price` smoke test (SOL $67.02; BONK
+$0.00000211, 3 Dec 2026). Fixtures are always clearly labelled in the UI
+and **never** presented as live data. Once the proxy has a key, live data
+always wins and fixtures are never used.
 
 ## How Solana is used
 
-- **Data onchain Solana** (`network=solana` di semua endpoint CoinGecko
-  onchain) adalah integrasi Solana ApeCheck: pool, harga, holder, dan
-  keamanan token semuanya dibaca dari jaringan Solana.
-- **Alamat token** adalah alamat mint Solana (base58, 32–44 karakter) —
-  divalidasi di client (`src/lib/validate.ts`) dan di proxy.
-- **Kasus khusus wSOL:** harga Wrapped SOL diambil dari `/simple/price`,
-  karena endpoint onchain mengembalikan empty reply untuk mint wSOL saja
-  (temuan smoke test di atas).
-- **Pass ini:** tanpa database, tanpa LLM, tanpa wallet connect. Wallet
-  connect ("cek token di wallet kamu") adalah penguat opsional kalau waktu
-  tersisa — bukan syarat verdict.
+- **Solana onchain data** (`network=solana` on every CoinGecko onchain
+  endpoint) is ApeCheck's Solana integration: pools, prices, holders, and
+  token security are all read from the Solana network.
+- **The token address** is a Solana mint address (base58, 32–44
+  characters) — validated on the client (`src/lib/validate.ts`) and in
+  the proxy.
+- **wSOL special case:** Wrapped SOL's price comes from `/simple/price`,
+  because onchain endpoints return an empty reply for the wSOL mint alone
+  (smoke test finding above).
+- **This pass:** no database, no LLM, no wallet connect. Wallet connect
+  ("check a token in your wallet") is an optional extra if time remains —
+  not a verdict requirement.
 
-## Rumus skor (transparan)
+## Scoring formula (transparent)
 
-Skor 0–100, jumlah dari 5 faktor. Verdict: **≥70 Aman, 40–69 Hati-hati,
-<40 Hindari.** Logika lengkap: `src/lib/scoring.ts`.
+Score 0–100, the sum of 5 factors. Verdict: **≥70 Safe, 40–69 Caution,
+<40 Avoid.** Full logic: `src/lib/scoring.ts`.
 
-| Faktor | Bobot | Cara hitung (ringkas) |
+| Factor | Weight | How it is scored (summary) |
 |---|---|---|
-| Likuiditas | 25 | Pool terbesar ≥$1 jt → 25; ≥$250 rb → 20; ≥$50 rb → 14; ≥$10 rb → 8; >0 → 4; tidak ada data → 0 |
-| Umur pool | 15 | ≥180 hari → 15; ≥90 → 13; ≥30 → 10; ≥7 → 6; ≥1 → 3; <1 hari → 1; tidak ada data → 0 |
-| Mint / freeze authority | 25 | Keduanya dicabut → 25; satu dicabut → 15; keduanya hidup → 0; honeypot → 0 + verdict paksa Hindari; tidak ada data → 0 |
-| Konsentrasi holder | 20 | Top-10 ≤10% supply → 20; ≤20% → 16; ≤30% → 12; ≤40% → 8; ≤50% → 4; >50% → 0; tidak ada data → 0 |
-| Tekanan jual | 15 | Rasio jual/(beli+jual) 24j ≤50% → 15; ≤60% → 11; ≤70% → 7; ≤80% → 3; >80% → 0; kalau data transaksi tidak ada, pakai perubahan harga 24j |
+| Liquidity | 25 | Largest pool ≥$1M → 25; ≥$250K → 20; ≥$50K → 14; ≥$10K → 8; >0 → 4; no data → 0 |
+| Pool age | 15 | ≥180 days → 15; ≥90 → 13; ≥30 → 10; ≥7 → 6; ≥1 → 3; <1 day → 1; no data → 0 |
+| Mint / freeze authority | 25 | Both revoked → 25; one revoked → 15; both live → 0; honeypot → 0 + forced Avoid verdict; no data → 0 |
+| Holder concentration | 20 | Top-10 ≤10% of supply → 20; ≤20% → 16; ≤30% → 12; ≤40% → 8; ≤50% → 4; >50% → 0; no data → 0 |
+| Sell pressure | 15 | Sell/(buy+sell) ratio 24h ≤50% → 15; ≤60% → 11; ≤70% → 7; ≤80% → 3; >80% → 0; if no transaction data, use the 24h price change |
 
-### Aturan konservatif (default kalau data kurang)
+### Conservative rules (defaults when data is thin)
 
-- **Kalau data keamanan (mint/freeze authority) tidak tersedia → verdict
-  maksimal "Hati-hati", tidak pernah "Aman"** (skor dibatasi 69). Faktor
-  itu ditampilkan sebagai **"data tidak tersedia"**.
-- Kalau datanya hanya parsial dari trending pools (tanpa data keamanan
-  sama sekali) → sama, maksimal "Hati-hati".
-- Kalau hampir tidak ada data sama sekali → "Hati-hati".
-- Kalau token terdeteksi honeypot → selalu "Hindari", berapa pun skornya.
+- **If security data (mint/freeze authority) is unavailable → verdict
+  capped at "Caution", never "Safe"** (score capped at 69). That factor
+  is shown as **"data unavailable"**.
+- If the data is only partial from trending pools (no security data at
+  all) → same, capped at "Caution".
+- If there is almost no data at all → "Caution".
+- If the token is detected as a honeypot → always "Avoid", whatever the
+  score.
 
-Prinsipnya: lebih baik terlalu hati-hati daripada memberi label "Aman"
-pada token yang datanya tidak lengkap. Verdict yang salah lebih merusak
-daripada verdict yang konservatif.
+The principle: better too cautious than labelling "Safe" a token with
+incomplete data. A wrong verdict does more damage than a conservative one.
 
-## Arsitektur
+## Architecture
 
 ```
-Browser ──► /api/check?mint=... ──► CoinGecko Pro API (key dari env)
- (React + Vite + TS + Tailwind, tanpa key di client)
+Browser ──► /api/check?mint=... ──► CoinGecko Pro API (key from env)
+ (React + Vite + TS + Tailwind, no key in the client)
                  │
-                 ├── cache in-memory 60 detik per token
-                 ├── rate-limit 30 req/menit per IP
-                 └── 503 NO_API_KEY yang jelas kalau key belum diset
+                 ├── 60-second in-memory cache per token
+                 ├── rate limit 30 req/min per IP
+                 └── clear 503 NO_API_KEY when the key is not set
 
-Browser ──► /v/<mint>  (shareable verdict, fetch ulang data live, tanpa login)
+Browser ──► /v/<mint>  (shareable verdict, live re-fetch, no login)
 ```
 
-File penting:
+Key files:
 
-- `api/check.ts` — serverless proxy (Vercel), satu-satunya tempat key dibaca.
-- `src/lib/scoring.ts` — rumus skor + verdict (murni, tanpa LLM).
-- `src/lib/fixtures.ts` — data contoh untuk mode dev (label jelas di UI).
-- `src/lib/api.ts` — client: proxy dulu, fixture kalau proxy belum punya key.
-- `src/components/VerdictCard.tsx` — kartu verdict + alasan per faktor.
-- `src/components/TokenChecker.tsx` — input + validasi + tombol contoh.
-- `src/pages/VerdictPage.tsx` — halaman `/v/:mint`.
+- `api/check.ts` — serverless proxy (Vercel), the only place the key is read.
+- `src/lib/scoring.ts` — scoring formula + verdict (pure, no LLM).
+- `src/lib/fixtures.ts` — sample data for dev mode (clearly labelled in the UI).
+- `src/lib/api.ts` — client: proxy first, fixture if the proxy has no key yet.
+- `src/components/VerdictCard.tsx` — verdict card + per-factor reasons.
+- `src/components/TokenChecker.tsx` — input + validation + example buttons.
+- `src/pages/VerdictPage.tsx` — the `/v/:mint` page.
 
-## Keamanan kunci
+## Key security
 
-- Kunci **hanya** di `process.env.COINGECKO_API_KEY` di server (Vercel env /
-  `.env` lokal). `.env` di-gitignore; repo hanya berisi `.env.example`
-  (tanpa key asli).
-- Frontend tidak pernah memanggil CoinGecko langsung — hanya `/api/check`.
-- Audit sebelum submit: `grep -r "CG-" --exclude-dir=node_modules .` harus
-  kosong; `grep -ri "coingecko_api_key\s*=" .` juga harus kosong.
+- The key lives **only** in `process.env.COINGECKO_API_KEY` on the server
+  (Vercel env / local `.env`). `.env` is git-ignored; the repo only
+  contains `.env.example` (no real key).
+- The frontend never calls CoinGecko directly — only `/api/check`.
+- Pre-submit audit: `grep -r "CG-" --exclude-dir=node_modules .` must be
+  empty; `grep -ri "coingecko_api_key\s*=" .` must be empty too.
 
-## Yang masih kurang (jujur)
+## Status (honest)
 
-- [ ] **Kunci API Analyst asli** — formulir akses API harus diisi sebelum
-      13 Des 2026 06:59 WIB; kunci dikirim via email. Tanpa ini, verdict
-      live tidak jalan (hanya trending + fixture).
-- [ ] **Deploy live** (Vercel) + set `COINGECKO_API_KEY` di production.
-- [ ] **Verifikasi live skema `top_holders` dan `pools` per token** — baru
-      bisa setelah ada kunci (keduanya 401 saat smoke test).
-- [ ] **Video demo ≤3 menit** + 2–4 screenshot/GIF untuk submit.
-- [ ] **Uji 5 token** (SOL, meme likuid, token baru, token rug, alamat
-      salah) + uji link verdict di tab bersih.
-- [ ] **Submit di Superteam Earn** sebelum 16 Des 2026 06:59 WIB
-      (15 Des 23:59 UTC), target kirim 15 Des siang WIB.
-- [ ] (Opsional) wallet connect — "cek token di wallet kamu".
+- [x] **Real Analyst API key** — connected 4 Dec 2026; live smoke test passed.
+- [x] **Live deploy** (Vercel) + `COINGECKO_API_KEY` set in production.
+- [x] **Live verification of the `top_holders` and `pools` schemas** — smoke test 4 Dec 2026.
+- [x] **Demo video ≤3 minutes** + 3 screenshots.
+- [x] **5-token test** (SOL, BONK, USDC, JUP, BB84) + clean-tab verdict link test.
+- [x] **Submitted on Superteam Earn** (Consumer Apps track) — 4 Dec 2026 ~11:02 WIB. Results 22 Dec 2026.
+- [ ] (Optional) wallet connect — "check a token in your wallet".
 
-## Lisensi
+## License
 
-MIT — bebas dipakai, dengan atribusi "Data by CoinGecko API" tetap
-dipertahankan di mana pun data CoinGecko ditampilkan.
+MIT — free to use, with "Data by CoinGecko API" attribution kept wherever
+CoinGecko data is shown.

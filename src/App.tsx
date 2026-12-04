@@ -36,10 +36,10 @@ export default function App() {
               element={
                 <div className="pt-10 text-center">
                   <p className="text-lg font-bold text-zinc-100">
-                    Halaman tidak ditemukan.
+                    Page not found.
                   </p>
                   <Link to="/" className="mt-2 inline-block text-sky-400 hover:underline">
-                    Kembali ke beranda
+                    Back to home
                   </Link>
                 </div>
               }
@@ -50,15 +50,15 @@ export default function App() {
         <footer className="border-t border-zinc-800">
           <div className="mx-auto max-w-3xl px-4 py-6 text-center text-xs leading-relaxed text-zinc-500">
             <p>
-              ApeCheck — cek token Solana sebelum beli, dalam bahasa biasa.
+              ApeCheck — check a Solana token before you buy, in plain language.
             </p>
             <p className="mt-1">
-              Data by CoinGecko API · Dibuat oleh ardi ketong untuk Long Tail:
-              a CoinGecko API Hackathon on Solana (Track Consumer Apps).
+              Data by CoinGecko API · Built by ardi ketong for Long Tail:
+              a CoinGecko API Hackathon on Solana (Consumer Apps track).
             </p>
             <p className="mt-1">
-              Bukan saran finansial. Verdict adalah ringkasan data, bukan
-              jaminan — selalu riset sendiri.
+              Not financial advice. A verdict is a data summary, not a
+              guarantee — always do your own research.
             </p>
           </div>
         </footer>

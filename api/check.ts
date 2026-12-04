@@ -20,7 +20,7 @@
  *     mint_authority / freeze_authority ("no" = revoked, address = alive),
  *     is_honeypot, gt_score, holders.distribution_percentage (top_10 etc.),
  *     developer_holding_percentage.
- *     CORRECTION (smoke test 3 Des 2026): these fields are NOT on
+ *     CORRECTION (smoke test 3 Dec 2026): these fields are NOT on
  *     /tokens/{mint} ("Token Data" — price/supply/volume only). They live
  *     on the /info variant. Calling the wrong one silently loses the most
  *     important verdict factor.
@@ -35,7 +35,7 @@
  * Behaviour: 60s in-memory cache per mint, simple per-IP rate limit
  * (30 req/min), 10s upstream timeout, partial failure tolerated —
  * if /info fails but price data works, security fields come back null and
- * the frontend caps the verdict at "Hati-hati" instead of failing.
+ * the frontend caps the verdict at "Caution" instead of failing.
  */
 
 // Minimal structural types for the Vercel Node req/res objects, so this
@@ -284,8 +284,8 @@ async function handleTrending(
       res,
       502,
       'UPSTREAM_ERROR',
-      'CoinGecko trending_pools tidak bisa dihubungi sekarang.',
-      'Coba lagi sebentar lagi.',
+      'CoinGecko trending_pools cannot be reached right now.',
+      'Try again in a moment.',
     );
     return;
   }
@@ -310,7 +310,7 @@ async function handleCheck(
   const isWsol = mint === WSOL_MINT;
 
   // wSOL: onchain calls with only the wSOL mint return an empty reply
-  // (HTTP 000, smoke test 3 Des 2026). Price comes from /simple/price.
+  // (HTTP 000, smoke test 3 Dec 2026). Price comes from /simple/price.
   // /info is still attempted once — it may work with a real key.
   const calls: Promise<{ status: number; body: unknown }>[] = [];
   const callNames: string[] = [];
@@ -340,7 +340,7 @@ async function handleCheck(
       byName.set(callNames[i], s.value);
     } else {
       warnings.push(
-        `Endpoint ${callNames[i]} gagal dihubungi (${s.reason instanceof Error ? s.reason.message : 'network error'}).`,
+        `Endpoint ${callNames[i]} could not be reached (${s.reason instanceof Error ? s.reason.message : 'network error'}).`,
       );
     }
   });
@@ -352,8 +352,8 @@ async function handleCheck(
         res,
         502,
         'UPSTREAM_UNAUTHORIZED',
-        'Kunci API CoinGecko ditolak oleh server (401/403).',
-        'Periksa COINGECKO_API_KEY di environment server — kunci mungkin salah, kedaluwarsa, atau bukan plan Pro.',
+        'The CoinGecko API key was rejected by the server (401/403).',
+        'Check COINGECKO_API_KEY in the server environment — the key may be wrong, expired, or not a Pro plan.',
       );
       return;
     }
@@ -362,7 +362,7 @@ async function handleCheck(
         res,
         502,
         'UPSTREAM_RATE_LIMITED',
-        'CoinGecko membatasi request (429). Coba lagi sebentar lagi.',
+        'CoinGecko is rate-limiting requests (429). Try again in a moment.',
       );
       return;
     }
@@ -371,8 +371,8 @@ async function handleCheck(
         res,
         404,
         'TOKEN_NOT_FOUND',
-        'Token tidak ditemukan di CoinGecko untuk network Solana.',
-        'Periksa lagi alamatnya — mungkin salah tempel, atau token belum terindeks.',
+        'Token not found on CoinGecko for the Solana network.',
+        'Double-check the address — it may be pasted wrong, or the token may not be indexed yet.',
       );
       return;
     }
@@ -389,8 +389,8 @@ async function handleCheck(
       res,
       502,
       'UPSTREAM_ERROR',
-      'Semua endpoint CoinGecko gagal menjawab untuk token ini.',
-      'Coba lagi sebentar lagi. Kalau berlanjut, periksa status CoinGecko API.',
+      'All CoinGecko endpoints failed to respond for this token.',
+      'Try again in a moment. If it continues, check the CoinGecko API status.',
     );
     return;
   }
@@ -398,11 +398,11 @@ async function handleCheck(
   const sec = info && info.status === 200 ? parseInfo(attrsOf(info.body)) : null;
   if (info && info.status !== 200) {
     warnings.push(
-      `Token Info (/info) mengembalikan HTTP ${info.status} — data keamanan (mint/freeze authority, distribusi holder) tidak tersedia, verdict dibatasi maksimal "Hati-hati".`,
+      `Token Info (/info) returned HTTP ${info.status} — security data (mint/freeze authority, holder distribution) unavailable, verdict capped at "Caution".`,
     );
   } else if (!info) {
     warnings.push(
-      'Token Info (/info) tidak bisa dihubungi — data keamanan (mint/freeze authority, distribusi holder) tidak tersedia, verdict dibatasi maksimal "Hati-hati".',
+      'Token Info (/info) could not be reached — security data (mint/freeze authority, holder distribution) unavailable, verdict capped at "Caution".',
     );
   }
 
@@ -476,7 +476,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   if (req.method !== 'GET') {
-    fail(res, 405, 'METHOD_NOT_ALLOWED', 'Hanya GET yang didukung.');
+    fail(res, 405, 'METHOD_NOT_ALLOWED', 'Only GET is supported.');
     return;
   }
 
@@ -485,8 +485,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
       res,
       429,
       'RATE_LIMITED',
-      'Terlalu banyak request dari IP ini. Tunggu sebentar lalu coba lagi.',
-      'Batas: 30 request per menit per IP.',
+      'Too many requests from this IP. Wait a moment and try again.',
+      'Limit: 30 requests per minute per IP.',
     );
     return;
   }
@@ -506,7 +506,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
       res,
       400,
       'MISSING_MINT',
-      'Parameter ?mint= wajib diisi dengan alamat token Solana.',
+      'The ?mint= parameter is required, with a Solana token address.',
     );
     return;
   }
@@ -515,21 +515,21 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
       res,
       400,
       'INVALID_MINT',
-      'Alamat token Solana tidak valid (base58, 32–44 karakter).',
+      'Invalid Solana token address (base58, 32–44 characters).',
     );
     return;
   }
 
   // Graceful degradation: the Analyst key is not here yet (form deadline
-  // 13 Des 2026 06:59 WIB). Answer clearly instead of crashing — the
+  // 13 Dec 2026 06:59 WIB). Answer clearly instead of crashing — the
   // frontend falls back to fixtures for example tokens.
   if (!apiKey) {
     fail(
       res,
       503,
       'NO_API_KEY',
-      'Kunci API CoinGecko belum dipasang di server (COINGECKO_API_KEY kosong).',
-      'Endpoint onchain CoinGecko butuh kunci Analyst (Pro). Isi formulir akses API sebelum 13 Des 2026 06:59 WIB, lalu set COINGECKO_API_KEY di environment Vercel. Sementara itu, token contoh (SOL, BONK, USDC) memakai data contoh.',
+      'The CoinGecko API key is not installed on the server (COINGECKO_API_KEY is empty).',
+      'CoinGecko onchain endpoints need an Analyst (Pro) key. Fill in the API access form before 13 Dec 2026 06:59 WIB, then set COINGECKO_API_KEY in the Vercel environment. Meanwhile, the example tokens (SOL, BONK, USDC) use sample data.',
     );
     return;
   }

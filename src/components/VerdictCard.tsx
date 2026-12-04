@@ -3,19 +3,19 @@ import { fmtAge, fmtPrice, fmtUsd, scoreToken } from '../lib/scoring';
 import type { TokenCheckData } from '../lib/types';
 
 const VERDICT_STYLE = {
-  Aman: {
+  Safe: {
     badge: 'bg-emerald-500 text-emerald-950',
     bar: 'bg-emerald-500',
     ring: 'border-emerald-500/40',
     text: 'text-emerald-300',
   },
-  'Hati-hati': {
+  Caution: {
     badge: 'bg-amber-400 text-amber-950',
     bar: 'bg-amber-400',
     ring: 'border-amber-400/40',
     text: 'text-amber-300',
   },
-  Hindari: {
+  Avoid: {
     badge: 'bg-red-500 text-red-50',
     bar: 'bg-red-500',
     ring: 'border-red-500/40',
@@ -64,7 +64,7 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-zinc-50">
-            {data.symbol ?? 'Token tak dikenal'}{' '}
+            {data.symbol ?? 'Unknown token'}{' '}
             <span className="font-normal text-zinc-400">
               {data.name && data.name !== data.symbol ? `· ${data.name}` : ''}
             </span>
@@ -89,8 +89,8 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
         }`}
       >
         {data.source === 'live'
-          ? 'Data live dari CoinGecko API (via proxy ApeCheck).'
-          : 'Data contoh (fixture) — bukan data live. Kunci API CoinGecko belum dipasang di server, jadi verdict ini memakai data contoh. Jangan jadikan patokan beli.'}{' '}
+          ? 'Live data from the CoinGecko API (via the ApeCheck proxy).'
+          : 'Sample data (fixture) — not live data. The CoinGecko API key is not installed on the server yet, so this verdict uses sample data. Do not use it as a basis for buying.'}{' '}
         <span className="text-zinc-400">Data by CoinGecko API.</span>
       </p>
 
@@ -118,19 +118,19 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
       {/* Key numbers */}
       <dl className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div className="rounded-lg bg-zinc-800/70 p-3">
-          <dt className="text-xs text-zinc-400">Harga</dt>
+          <dt className="text-xs text-zinc-400">Price</dt>
           <dd className="mt-1 font-semibold text-zinc-50">
             {fmtPrice(data.priceUsd)}
           </dd>
         </div>
         <div className="rounded-lg bg-zinc-800/70 p-3">
-          <dt className="text-xs text-zinc-400">Likuiditas</dt>
+          <dt className="text-xs text-zinc-400">Liquidity</dt>
           <dd className="mt-1 font-semibold text-zinc-50">
             {fmtUsd(data.liquidityUsd)}
           </dd>
         </div>
         <div className="rounded-lg bg-zinc-800/70 p-3">
-          <dt className="text-xs text-zinc-400">Umur pool</dt>
+          <dt className="text-xs text-zinc-400">Pool age</dt>
           <dd className="mt-1 font-semibold text-zinc-50">
             {fmtAge(data.poolCreatedAt)}
           </dd>
@@ -148,7 +148,7 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
 
       {/* Factors */}
       <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-zinc-300">
-        Kenapa verdict ini?
+        Why this verdict?
       </h3>
       <ul className="mt-3 space-y-3">
         {result.factors.map((f) => (
@@ -164,7 +164,7 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
                 {f.label}
                 {f.status === 'unknown' && (
                   <span className="rounded bg-zinc-700 px-1.5 py-0.5 text-[10px] font-bold text-zinc-300">
-                    DATA TIDAK TERSEDIA
+                    NO DATA
                   </span>
                 )}
               </span>
@@ -181,7 +181,7 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
               rel="noreferrer"
               className="mt-1.5 inline-block text-xs text-sky-400 hover:underline"
             >
-              Lihat sumber: {f.sourceLabel} ↗
+              See source: {f.sourceLabel} ↗
             </a>
           </li>
         ))}
@@ -205,7 +205,7 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
           onClick={copyLink}
           className="rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-400"
         >
-          {copied ? '✓ Link tersalin!' : 'Salin link verdict'}
+          {copied ? '✓ Link copied!' : 'Copy verdict link'}
         </button>
         <p
           id="verdict-share-url"
@@ -215,8 +215,8 @@ export default function VerdictCard({ data }: { data: TokenCheckData }) {
         </p>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-        Bukan saran finansial. Verdict dihitung dari data CoinGecko yang
-        tersedia saat dicek — selalu riset sendiri sebelum beli. Data by
+        Not financial advice. The verdict is computed from the CoinGecko data
+        available at check time — always do your own research before buying. Data by
         CoinGecko API.
       </p>
     </article>
