@@ -8,7 +8,7 @@ authority, holder concentration, sell pressure) — complete with numbers and
 source links. Free, no login, no wallet.
 
 - **Live demo:** https://apecheck-three.vercel.app/
-- **Demo video (≤3 minutes):** https://www.youtube.com/watch?v=1sNvk4W-GUY
+- **Demo video (≤3 minutes):** https://www.youtube.com/watch?v=wjTSk6FIszA
 - **Built by:** ardi ketong
 
 > Not financial advice. A verdict is a summary of the CoinGecko data
