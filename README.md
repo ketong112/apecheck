@@ -7,8 +7,8 @@ skor 0–100 + alasan dalam bahasa biasa (likuiditas, umur pool, mint/freeze
 authority, konsentrasi holder, tekanan jual) — lengkap dengan angka dan link
 sumber. Gratis, tanpa login, tanpa wallet.
 
-- **Live demo:** _(belum di-deploy — lihat "Deploy")_
-- **Video demo (≤3 menit):** _(menyusul)_
+- **Live demo:** https://apecheck-three.vercel.app/
+- **Video demo (≤3 menit):** https://www.youtube.com/watch?v=1sNvk4W-GUY
 - **Dibuat oleh:** ardi ketong
 
 > Bukan saran finansial. Verdict adalah ringkasan data CoinGecko yang
